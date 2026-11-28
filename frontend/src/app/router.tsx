@@ -17,8 +17,8 @@ import { CrearSubastaPage } from '../features/subastas/CrearSubastaPage'
 import { AdminRoute } from '../features/admin/AdminRoute'
 import { AdminJugadoresPage } from '../features/admin/AdminJugadoresPage'
 import { JugadorFormularioPage } from '../features/admin/JugadorFormularioPage'
-import { RecargarSaldoPage } from '../features/admin/RecargarSaldoPage'
 import { AdminMetricasPage } from '../features/admin/AdminMetricasPage'
+import { AdminAuditoriaPage } from '../features/admin/AdminAuditoriaPage'
 
 export const router = createBrowserRouter([
   {
@@ -56,7 +56,7 @@ export const router = createBrowserRouter([
           { path: 'jugadores', element: <AdminJugadoresPage /> },
           { path: 'jugadores/nuevo', element: <JugadorFormularioPage /> },
           { path: 'jugadores/:id/editar', element: <JugadorFormularioPage /> },
-          { path: 'saldo', element: <RecargarSaldoPage /> },
+          { path: 'auditoria', element: <AdminAuditoriaPage /> },
           { path: 'metricas', element: <AdminMetricasPage /> },
         ],
       },

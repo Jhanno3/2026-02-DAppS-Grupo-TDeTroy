@@ -86,8 +86,8 @@ export function AdminJugadoresPage() {
       <div className={styles.header}>
         <h1 className={styles.title}>Administrar jugadores</h1>
         <div className={styles.headerAcciones}>
-          <LinkButton to="/admin/saldo" variant="secondary" small>
-            Recargar saldo
+          <LinkButton to="/admin/auditoria" variant="secondary" small>
+            Auditoría
           </LinkButton>
           <LinkButton to="/admin/metricas" variant="secondary" small>
             Ponderación métricas
