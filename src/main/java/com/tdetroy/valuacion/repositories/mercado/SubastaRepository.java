@@ -29,4 +29,6 @@ public interface SubastaRepository extends JpaRepository<SubastaEntity, UUID> {
             UUID jugadorId, EstadoSubasta estado);
 
     List<SubastaEntity> findByMejorPostorIdAndEstado(UUID mejorPostorId, EstadoSubasta estado);
+
+    long countByEstado(EstadoSubasta estado);
 }

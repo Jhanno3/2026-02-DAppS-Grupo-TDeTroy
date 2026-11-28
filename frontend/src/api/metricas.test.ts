@@ -3,7 +3,9 @@ import * as client from './client'
 import {
   actualizarConfiguracionMetricas,
   obtenerConfiguracionMetricas,
+  obtenerMetricasAvanzadas,
   type ConfiguracionMetricaResponse,
+  type MetricasAvanzadasResponse,
 } from './metricas'
 
 vi.mock('./client', async (importOriginal) => {
@@ -56,5 +58,35 @@ describe('api/metricas', () => {
       body: request,
     })
     expect(res).toEqual(mockConfig)
+  })
+
+  it('obtenerMetricasAvanzadas hace GET /metricas con el token', async () => {
+    const mockAvanzadas: MetricasAvanzadasResponse = {
+      timestamp: '2026-11-28T14:00:00Z',
+      uptimeSegundos: 3600,
+      memoriaUsadaMb: 256.5,
+      memoriaMaximaMb: 1024,
+      totalRequestsHttp: 150,
+      erroresHttp4xx: 3,
+      erroresHttp5xx: 0,
+      tasaErrorPorcentaje: 2,
+      latenciaPromedioMs: 18.4,
+      latenciaMaximaMs: 95.2,
+      latenciaP95Ms: 45,
+      jugadoresActivos: 25,
+      usuariosRegistrados: 10,
+      movimientosTotales: 80,
+      ofertasAbiertas: 4,
+      subastasAbiertas: 2,
+    }
+    vi.mocked(client.apiFetch).mockResolvedValueOnce(mockAvanzadas)
+
+    const res = await obtenerMetricasAvanzadas('admin-token')
+
+    expect(client.apiFetch).toHaveBeenCalledWith('/metricas', {
+      method: 'GET',
+      token: 'admin-token',
+    })
+    expect(res).toEqual(mockAvanzadas)
   })
 })

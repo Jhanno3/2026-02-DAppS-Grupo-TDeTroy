@@ -18,6 +18,7 @@ import { AdminRoute } from '../features/admin/AdminRoute'
 import { AdminJugadoresPage } from '../features/admin/AdminJugadoresPage'
 import { JugadorFormularioPage } from '../features/admin/JugadorFormularioPage'
 import { AdminMetricasPage } from '../features/admin/AdminMetricasPage'
+import { AdminMetricasAvanzadasPage } from '../features/admin/AdminMetricasAvanzadasPage'
 import { AdminAuditoriaPage } from '../features/admin/AdminAuditoriaPage'
 
 export const router = createBrowserRouter([
@@ -58,6 +59,10 @@ export const router = createBrowserRouter([
           { path: 'jugadores/:id/editar', element: <JugadorFormularioPage /> },
           { path: 'auditoria', element: <AdminAuditoriaPage /> },
           { path: 'metricas', element: <AdminMetricasPage /> },
+          {
+            path: 'metricas-avanzadas',
+            element: <AdminMetricasAvanzadasPage />,
+          },
         ],
       },
     ],

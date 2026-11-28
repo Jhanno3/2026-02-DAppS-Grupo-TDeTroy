@@ -92,6 +92,9 @@ export function AdminJugadoresPage() {
           <LinkButton to="/admin/metricas" variant="secondary" small>
             Ponderación métricas
           </LinkButton>
+          <LinkButton to="/admin/metricas-avanzadas" variant="secondary" small>
+            Métricas sistema
+          </LinkButton>
           <Button
             variant="secondary"
             small
