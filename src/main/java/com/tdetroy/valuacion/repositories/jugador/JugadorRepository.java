@@ -21,6 +21,8 @@ public interface JugadorRepository extends JpaRepository<JugadorEntity, UUID> {
 
     List<JugadorEntity> findByEstado(EstadoJugador estado);
 
+    long countByEstado(EstadoJugador estado);
+
     /**
      * Top por cotización vigente. La inicial se busca sólo para las filas que entran en el límite.
      */

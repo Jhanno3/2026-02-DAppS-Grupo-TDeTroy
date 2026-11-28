@@ -22,6 +22,34 @@ export interface ActualizarMetricasRequest {
   metricas: ItemActualizarMetrica[]
 }
 
+export interface MetricasAvanzadasResponse {
+  timestamp: string
+  uptimeSegundos: number
+  memoriaUsadaMb: number
+  memoriaMaximaMb: number
+  totalRequestsHttp: number
+  erroresHttp4xx: number
+  erroresHttp5xx: number
+  tasaErrorPorcentaje: number
+  latenciaPromedioMs: number
+  latenciaMaximaMs: number
+  latenciaP95Ms: number
+  jugadoresActivos: number
+  usuariosRegistrados: number
+  movimientosTotales: number
+  ofertasAbiertas: number
+  subastasAbiertas: number
+}
+
+export function obtenerMetricasAvanzadas(
+  token: string,
+): Promise<MetricasAvanzadasResponse> {
+  return apiFetch<MetricasAvanzadasResponse>('/metricas', {
+    method: 'GET',
+    token,
+  })
+}
+
 export function obtenerConfiguracionMetricas(
   token: string,
 ): Promise<ConfiguracionMetricaResponse[]> {

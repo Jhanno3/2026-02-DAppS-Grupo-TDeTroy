@@ -33,6 +33,8 @@ public interface OfertaP2PRepository extends JpaRepository<OfertaP2PEntity, UUID
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<OfertaP2PEntity> findById(UUID id);
 
+    long countByEstado(EstadoOferta estado);
+
     List<OfertaP2PEntity> findByJugadorIdAndEstado(UUID jugadorId, EstadoOferta estado);
 
     List<OfertaP2PEntity> findByEstado(EstadoOferta estado);

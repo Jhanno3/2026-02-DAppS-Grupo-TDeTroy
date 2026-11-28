@@ -19,6 +19,7 @@ import { AdminJugadoresPage } from '../features/admin/AdminJugadoresPage'
 import { JugadorFormularioPage } from '../features/admin/JugadorFormularioPage'
 import { RecargarSaldoPage } from '../features/admin/RecargarSaldoPage'
 import { AdminMetricasPage } from '../features/admin/AdminMetricasPage'
+import { AdminMetricasAvanzadasPage } from '../features/admin/AdminMetricasAvanzadasPage'
 
 export const router = createBrowserRouter([
   {
@@ -58,6 +59,10 @@ export const router = createBrowserRouter([
           { path: 'jugadores/:id/editar', element: <JugadorFormularioPage /> },
           { path: 'saldo', element: <RecargarSaldoPage /> },
           { path: 'metricas', element: <AdminMetricasPage /> },
+          {
+            path: 'metricas-avanzadas',
+            element: <AdminMetricasAvanzadasPage />,
+          },
         ],
       },
     ],
