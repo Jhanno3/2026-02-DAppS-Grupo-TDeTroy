@@ -1,6 +1,8 @@
 package com.tdetroy.valuacion.services.auditoria;
 
+import com.tdetroy.valuacion.model.auditoria.RegistroAuditoria;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
 
 /**
  * Escritura del log de auditoría interno (plan.md §2.8/§10, constitution.md §4). Único punto por el
@@ -31,4 +33,6 @@ public interface AuditoriaService {
             UUID entidadId,
             Object valoresAntes,
             Object valoresDespues);
+
+    Page<RegistroAuditoria> listar(int pagina, int tamanio, String accion, String entidad);
 }

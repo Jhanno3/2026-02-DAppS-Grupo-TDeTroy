@@ -3,13 +3,16 @@ package com.tdetroy.valuacion.services.auditoria;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNullPointerException;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.tdetroy.valuacion.entity.auditoria.RegistroAuditoriaEntity;
 import com.tdetroy.valuacion.model.auditoria.RegistroAuditoria;
 import com.tdetroy.valuacion.repositories.auditoria.RegistroAuditoriaRepository;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -103,6 +109,27 @@ class AuditoriaServiceImplTest {
     @Test
     void constructorNoInteractuaConElRepositorioNiElObjectMapper() {
         verifyNoInteractions(repository);
+    }
+
+    @Test
+    void listar_normalizaFiltrosYLimitesDePaginacion() {
+        RegistroAuditoria registro =
+                RegistroAuditoria.registrar(
+                        actorId,
+                        "TRIGGER_SALDO_USUARIO",
+                        "Usuario",
+                        entidadId,
+                        "{\"s\":1}",
+                        "{\"s\":2}");
+        Page<RegistroAuditoriaEntity> pagina =
+                new PageImpl<>(List.of(RegistroAuditoriaEntity.desde(registro)));
+        when(repository.buscarPaginado(eq(""), eq("Usuario"), eq(PageRequest.of(0, 100))))
+                .thenReturn(pagina);
+
+        Page<RegistroAuditoria> resultado = service.listar(-2, 500, null, "  Usuario  ");
+
+        assertThat(resultado.getContent()).hasSize(1);
+        assertThat(resultado.getContent().get(0).getAccion()).isEqualTo("TRIGGER_SALDO_USUARIO");
     }
 
     private RegistroAuditoria capturarGuardado() {

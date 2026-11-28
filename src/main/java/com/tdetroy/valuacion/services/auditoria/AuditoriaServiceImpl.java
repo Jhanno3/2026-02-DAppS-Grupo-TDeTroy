@@ -5,7 +5,10 @@ import com.tdetroy.valuacion.model.auditoria.RegistroAuditoria;
 import com.tdetroy.valuacion.repositories.auditoria.RegistroAuditoriaRepository;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -45,6 +48,19 @@ public class AuditoriaServiceImpl implements AuditoriaService {
                 RegistroAuditoria.registrar(
                         actorId, accion, entidadAfectada, entidadId, jsonAntes, jsonDespues);
         repository.save(RegistroAuditoriaEntity.desde(registro));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<RegistroAuditoria> listar(int pagina, int tamanio, String accion, String entidad) {
+        int paginaSegura = Math.max(0, pagina);
+        int tamanioSeguro = Math.min(Math.max(1, tamanio), 100);
+        String filtroAccion = accion == null ? "" : accion.trim();
+        String filtroEntidad = entidad == null ? "" : entidad.trim();
+        return repository
+                .buscarPaginado(
+                        filtroAccion, filtroEntidad, PageRequest.of(paginaSegura, tamanioSeguro))
+                .map(RegistroAuditoriaEntity::aModelo);
     }
 
     private static void validarCampos(Object valoresDespues) {
