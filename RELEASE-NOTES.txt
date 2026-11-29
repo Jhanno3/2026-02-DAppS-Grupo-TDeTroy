@@ -1,0 +1,172 @@
+---------------------------------------------------------------------
+                          TAG ENTREGA_3_1.0
+---------------------------------------------------------------------
+NEW FEATURES:
+
+Usuarios
+--------
+* Registro e inicio de sesión con email y contraseña (BCrypt). La sesión
+  usa JWT; roles USER y ADMIN. Pantallas /registro y /login.
+
+Jugadores
+---------
+* Catálogo y detalle de jugadores, públicos: GET /api/v1/jugadores y
+  GET /api/v1/jugadores/{id}, con estadísticas del jugador. Pantallas
+  /mercado y /jugadores/{id}.
+
+* Alta, edición y baja (inactivación) de jugadores por el ADMIN. Al dar de
+  baja, se cancelan sus ofertas y subastas y cada tenedor recibe como
+  compensación el valor de sus tokens a la cotización del día anterior.
+  Pantalla /admin/jugadores.
+
+* Ranking de jugadores por cotización y por variación
+  (GET /api/v1/jugadores/ranking). Pantalla /ranking.
+
+Ingesta de datos y cotizaciones
+-------------------------------
+* Ingesta automática de partidos (Football-Data.org) y de rendimiento por
+  jugador (WhoScored, mediante el scraper-service en Node), programada cada
+  semana y también disparable a mano por el ADMIN.
+
+* Cálculo semanal automático de la cotización de cada jugador activo a
+  partir de sus métricas de rendimiento, con dos estrategias
+  (RENDIMIENTO_TEMPORADA y RENDIMIENTO_ACTUAL) que el ADMIN puede elegir
+  (PUT /api/v1/cotizaciones/estrategia). Nadie puede fijar una cotización a
+  mano.
+
+* Recálculo manual de cotizaciones por el ADMIN
+  (POST /api/v1/cotizaciones/recalculo).
+
+* Historial de cotizaciones de un jugador
+  (GET /api/v1/jugadores/{id}/cotizaciones), con gráfico en el detalle.
+
+Mercado
+-------
+* Compra de tokens al sistema y venta al sistema a la cotización vigente.
+
+* Ofertas P2P entre usuarios: el vendedor publica cantidad, precio y tiempo
+  límite; cualquier usuario puede comprar todo o parte. Los tokens ofrecidos
+  quedan reservados y la oferta se puede cancelar; las vencidas se cierran
+  solas. Pantalla /p2p.
+
+* Subastas entre usuarios: pujas con incremento de 5, 10 o 20 %, reserva de
+  saldo del mejor postor y devolución al superarlo. Se adjudica tras 2
+  minutos sin pujas nuevas; si vence sin pujas, queda desierta.
+  Pantalla /subastas.
+
+Cartera
+-------
+* Portfolio del usuario con sus tenencias, valor actual y ganancia o
+  pérdida (GET /api/v1/portfolios/me). Pantalla /cartera.
+
+* Historial de movimientos (compras, ventas, P2P, subastas, compensaciones
+  y cargas de saldo): GET /api/v1/movimientos/me. Pantalla
+  /cartera/movimientos.
+
+* Recarga de saldo virtual de un usuario por el ADMIN.
+
+Infraestructura y calidad
+-------------------------
+* Base PostgreSQL con migraciones Flyway; docker-compose para la base,
+  la base de tests y Prometheus.
+
+* Documentación de la API con Swagger (/swagger-ui.html).
+
+* CI en GitHub Actions: tests de backend y frontend, cobertura con JaCoCo
+  (mínimo 80 % de líneas por paquete) y análisis en SonarCloud.
+
+Core
+----
+* Test de arquitectura (ArchUnit, ArquitecturaTest): 12 reglas que corren
+  con los tests unitarios. Verifican la separación en capas (controllers,
+  services, repositories, entity, model), que model no dependa de Spring ni
+  JPA, que no haya ciclos entre paquetes de services, convenciones de
+  nombres (Controller, Entity, XServiceImpl implementa XService), que los
+  DTOs sean records y que no haya inyección por atributo.
+
+* Auditoría de web services (AOP + Logback): cada llamada a un
+  @RestController deja una línea en logs/auditoria.json con timestamp,
+  usuario, método, parámetros y duración en ms, en formato JSON (ECS).
+  Contraseñas, tokens, API keys, emails y datos de tarjeta se enmascaran.
+
+* Auditoría financiera: cada cambio de saldo y de tenencias se registra con
+  el valor anterior y el nuevo (registros_auditoria, inmutable mediante
+  triggers SQL, V25). Visor para el ADMIN en GET /api/v1/auditoria y en la
+  pantalla /admin/auditoria.
+
+* Actuator: /actuator/health e /actuator/info públicos (el detalle de
+  health solo para ADMIN); el resto de los endpoints solo para ADMIN.
+
+* Prometheus: /actuator/prometheus protegido con token (METRICS_TOKEN),
+  servicio prometheus en docker-compose y alertas en
+  monitoreo/alertas.yml (app caída, errores 5xx, latencia por encima del SLA).
+
+* Logs en JSON con Correlation ID por request (header X-Correlation-Id).
+
+* Métricas avanzadas: GET /api/v1/metricas (ADMIN) con uptime, memoria,
+  requests, errores 4xx/5xx, tasa de error, latencia promedio, máxima y p95,
+  y contadores de negocio (jugadores, usuarios, movimientos, ofertas y
+  subastas abiertas). Pantalla /admin/metricas-avanzadas.
+
+* SLAs de performance (specs/plan.md 11.1): consultas p95 < 300 ms, login y
+  operaciones p95 < 500 ms, errores < 1 %. Prueba de carga con k6
+  (carga/prueba-carga.js) con los SLAs como umbrales; resultados en
+  carga/README.md (200 usuarios: 846 req/s, p95 3,6 ms).
+
+* Índice nuevo en cotizaciones_historicas (jugador_id, semana, fecha_calculo)
+  (V24), con su script de medición (carga/indice-cotizaciones.sql).
+
+* Timeouts configurables en las APIs externas (Football-Data y WhoScored),
+  con test de resiliencia: si la API no responde, la app sigue funcionando.
+
+Seguridad y saldo
+-----------------
+* Carga de saldo con API key + JWT: POST /api/v1/usuarios/me/saldo y
+  POST /api/v1/usuarios/{id}/saldo exigen las dos (header X-API-Key, clave
+  por variable de entorno).
+
+* Endpoint con API key sola: POST /api/v1/cotizaciones/recalculo acepta la
+  API key de recálculo sin JWT (o un JWT de ADMIN).
+
+* Endpoints con JWT solo: el resto de las operaciones autenticadas, por
+  ejemplo GET /api/v1/portfolios/me.
+
+* Pasarela de pagos simulada: valida monto y tarjeta (número, titular,
+  vencimiento y código de seguridad) y acredita el saldo una sola vez y solo
+  si el pago se aprueba. No guarda el número de tarjeta, solo los últimos 4
+  dígitos. Pantalla /cartera/cargar-saldo.
+
+Funcionalidad
+-------------
+* Ranking optimizado: GET /api/v1/jugadores/ranking se resuelve con una
+  consulta en la base y se cachea (Caffeine); la caché se invalida cuando
+  cambian las cotizaciones.
+
+* Cotización de un jugador en una semana: selector de semana en el detalle
+  del jugador (GET /api/v1/jugadores/{id}/cotizaciones/{semana}), con aviso
+  si esa semana no tiene cotización.
+
+* Estrategias de valuación configurables: el ADMIN ajusta pesos y activa o
+  desactiva métricas, también por posición
+  (/api/v1/configuracion/metricas, pantalla /admin/metricas).
+
+Notas
+-----
+* La prueba de carga no corre en CI porque depende de la máquina. Se corre a
+  mano con k6 por Docker (ver carga/README.md). Los números son de una
+  notebook local: sirven para comparar versiones, no como capacidad de
+  producción.
+
+* Prometheus y sus alertas se levantan aparte, con
+  docker compose up -d prometheus (ver README.md).
+
+* Las API keys de pagos y de recálculo tienen valores por defecto solo para
+  desarrollo; en otro entorno se definen con PAGOS_API_KEY y
+  COTIZACION_RECALCULO_API_KEY. El token de Prometheus (METRICS_TOKEN) no
+  tiene valor por defecto: sin él, /actuator/prometheus solo acepta un JWT
+  de ADMIN.
+
+KNOWN ISSUES:
+
+* El ranking no filtra por la estrategia de valuación activa: ordena por la
+  última cotización de cada jugador, sea de la estrategia que sea.
