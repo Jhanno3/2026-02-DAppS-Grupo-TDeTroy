@@ -30,7 +30,7 @@ class ArquitecturaTest {
     private static final String DTO = "..dto..";
     private static final String CONFIG = "..config..";
 
-    // Flujo de capas: Controller -> Service -> Repository -> Entity, nunca al revés.
+    // Flujo de capas: Controller -> Service -> Repository -> Entity
 
     @ArchTest
     static final ArchRule controllers_noAccedenALaPersistencia =
